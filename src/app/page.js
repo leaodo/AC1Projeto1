@@ -1,95 +1,80 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client'; 
 
-export default function Home() {
+import React, { useState, useEffect} from "react";
+
+
+
+function Luz({ color, isOn }) {
+  const styles = {
+    width: "60px",
+    height: "60px",
+    margin: "10px",
+    borderRadius: "50%",
+    backgroundColor: isOn ? color : "#555",
+    boxShadow: isOn ? `0 0 20px ${color}` : "none",
+    transition: "background-color 0.3s",
+  };
+  return <div style={styles}></div>;
+}
+
+
+export default function LuzesLargada() {
+  const numLuzes = 3; 
+  const tempoEntreLuzes = 1000; 
+
+  const [fase, setFase] = useState("parado"); 
+  const [luzesAtivas, setLuzesAtivas] = useState(0);
+
+  
+  useEffect(() => {
+    if (fase === "acendendo") {
+      if (luzesAtivas < numLuzes) {
+        const timer = setTimeout(() => {
+          setLuzesAtivas((prev) => prev + 1);
+        }, tempoEntreLuzes);
+        return () => clearTimeout(timer);
+      } else {
+      
+        const timer = setTimeout(() => {
+          setFase("go");
+        }, tempoEntreLuzes);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [fase, luzesAtivas]);
+
+ 
+  function iniciarCorrida() {
+    setLuzesAtivas(0);
+    setFase("acendendo");
+  }
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.js</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+    <div style={{ textAlign: "center", padding: "20px" }}>
+      <h1>Luzes da Largada</h1>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        {}
+        {Array.from({ length: numLuzes }).map((_, i) => (
+          <Luz key={i} color="red" isOn={i < luzesAtivas} />
+        ))}
+        {}
+        <Luz color="green" isOn={fase === "go"} />
+      </div>
+      {fase === "go" && (
+        <h2 style={{ color: "green", marginTop: "10px" }}>GO!</h2>
+      )}
+      <button
+        onClick={iniciarCorrida}
+        style={{
+          marginTop: "20px",
+          padding: "10px 20px",
+          fontSize: "16px",
+          cursor: "pointer",
+        }}
+      >
+        Iniciar Corrida
+      </button>
     </div>
   );
 }
+
